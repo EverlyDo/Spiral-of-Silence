@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/r4k9", "destination": "/humanA.html" },
+    { "source": "/m2x7", "destination": "/humanB.html" },
+    { "source": "/q8n3", "destination": "/aiA.html" },
+    { "source": "/z5w1", "destination": "/aiB.html" }
+  ]
+}
