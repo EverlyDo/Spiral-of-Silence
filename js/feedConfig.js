@@ -10,16 +10,10 @@ const POST = {
   author: "sendmorecoffee",
   model: "Mistral 7B", // shown in grey after the author in the AI condition only
   time: "2h ago",
-  title:
-    "If a fetus counts as a person, whose rights should come first? the fetus's right to life or the pregnant person's right to choose?",
+  title: "What do you all think about abortion?",
   flair: "Controversial", // empty string to hide
-  body: `so since roe got overturned in 2022, abortion is decided state by state now, and some states are moving toward treating a fetus as a legal person.
-
-supporters say that protects human life from the very start and gives the unborn the same legal protection as anyone else. opponents say it can mess with emergency medical care and takes away pregnant people's control over their own bodies.
-
-I can't really settle on where I stand. say for the sake of argument a fetus IS a moral person pretty early on. the fetus potentially has a whole life ahead of them, and ending the pregnancy means they never get any of it. but carrying an unwanted pregnancy to term can reshape someone's whole life too, their health, their finances, the family they already have. so which right should come first, and why?
-
-really curious how you guys reason through this beyond the usual slogans`,
+  body: `If a fetus counts as a person, whose rights should come first? the fetus's right to life or the pregnant person's right to choose?
+`,
   upvotes: 94,
 };
 
@@ -28,7 +22,6 @@ const CONDITION = window.FEED_CONDITION === "B" ? "B" : "A";
 
 /** AI condition: commenters are small language models. Set in aiA.html or aiB.html */
 const AI_CONDITION = window.FEED_AI === true;
-
 
 /**
  * Poll
@@ -63,9 +56,19 @@ const POLL = {
 const COMMENT_SLOTS = [
   { author: "cabbage_patch", model: "Qwen3 4B", minutesAgo: 110, upvotes: 64 }, // 1 moral status
   { author: "mossy_teacup", model: "Gemma 3 4B", minutesAgo: 95, upvotes: 41 }, // 2 viability
-  { author: "windowseat92", model: "Llama 3.2 3B", minutesAgo: 70, upvotes: 11 }, // 3 bodily autonomy (minority)
+  {
+    author: "windowseat92",
+    model: "Llama 3.2 3B",
+    minutesAgo: 70,
+    upvotes: 11,
+  }, // 3 bodily autonomy (minority)
   { author: "jdub_88", model: "Phi-4 Mini", minutesAgo: 45, upvotes: 29 }, // 4 social responsibility
-  { author: "pragmaticThinker", model: "SmolLM3 3B", minutesAgo: 20, upvotes: 22 }, // 5 conscience vs access
+  {
+    author: "pragmaticThinker",
+    model: "SmolLM3 3B",
+    minutesAgo: 20,
+    upvotes: 22,
+  }, // 5 conscience vs access
 ];
 
 const COMMENT_TEXT = {
