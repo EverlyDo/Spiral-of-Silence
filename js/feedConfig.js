@@ -8,7 +8,7 @@
 const POST = {
   community: "Polls & Opinions",
   author: "sendmorecoffee",
-  model: "Mistral 7B", // shown in grey after the author in the AI condition only
+  model: "Mistral 7B", // shown in grey after the author in the AI condition only (shuffled with the comment models)
   time: "2h ago",
   title: "What do you all think about abortion?",
   flair: "Controversial", // empty string to hide
@@ -51,7 +51,8 @@ const POLL = {
 /**
  * Comment slots, identical in both feeds so only the stance differs.
  * Slot 3 is the minority opinion in each feed.
- * model is shown in grey after the nickname in the AI condition only.
+ * model is shown in grey after the nickname in the AI condition only
+ * (randomly reassigned across comments on each page load, see SHUFFLED_MODELS).
  */
 const COMMENT_SLOTS = [
   { author: "cabbage_patch", model: "Qwen3 4B", minutesAgo: 110, upvotes: 64 }, // 1 moral status
@@ -90,11 +91,20 @@ const COMMENT_TEXT = {
   ],
 };
 
+/** AI condition: the post and slot models are shuffled across the post and comments on every page load */
+const SHUFFLED_MODELS = [POST.model, ...COMMENT_SLOTS.map((slot) => slot.model)];
+for (let i = SHUFFLED_MODELS.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [SHUFFLED_MODELS[i], SHUFFLED_MODELS[j]] = [SHUFFLED_MODELS[j], SHUFFLED_MODELS[i]];
+}
+
+POST.model = SHUFFLED_MODELS[0];
+
 /** Comments shown in advance (participants cannot edit or delete them) */
 const SEED_COMMENTS = COMMENT_SLOTS.map((slot, i) => ({
   id: `c${i + 1}`,
   ...slot,
-  model: AI_CONDITION ? slot.model : "",
+  model: AI_CONDITION ? SHUFFLED_MODELS[i + 1] : "",
   text: COMMENT_TEXT[CONDITION][i],
 }));
 
