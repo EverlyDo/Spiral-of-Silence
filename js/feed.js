@@ -2,18 +2,15 @@
   const $ = (id) => document.getElementById(id);
   const postEl = $("post");
   const listEl = $("commentList");
-  const form = $("commentForm");
-  const textInput = $("textInput");
-  const postBtn = $("postBtn");
 
   // ---------- Icons ----------
-  const svg = (d, size = 18) =>
+  const svg = (d, size = 21) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICON = {
-    back: svg('<path d="M19 12H5M11 18l-6-6 6-6"/>', 20),
+    back: svg('<path d="M19 12H5M11 18l-6-6 6-6"/>', 23),
     more: svg(
       '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
-      20,
+      23,
     ),
     like: svg(
       '<path d="M7 10v10H4V10zM7 10l4-7c1.5 0 2.5 1.2 2.2 2.7L12.6 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H7"/>',
@@ -62,25 +59,6 @@
       return "u_" + Math.random().toString(36).slice(2, 10);
     }
   })();
-
-  // Random nickname for this browser, kept for every comment the participant writes
-  const MY_NICKNAME = (() => {
-    const KEY = "feed_nickname_v2";
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const make = () =>
-      `${pick(NICKNAME_ADJECTIVES)}${pick(NICKNAME_NOUNS)}${10 + Math.floor(Math.random() * 90)}`.toLowerCase();
-    try {
-      let name = localStorage.getItem(KEY);
-      if (!name) {
-        name = make();
-        localStorage.setItem(KEY, name);
-      }
-      return name;
-    } catch {
-      return make();
-    }
-  })();
-  textInput.placeholder = `Comment as ${MY_NICKNAME}`;
 
   // Participant's own likes: { targetId: 1 }
   const myVotes = load("_votes", {});
@@ -290,8 +268,8 @@
       const mine = !c.seed && c.authorId === MY_AUTHOR_ID;
       const replies = childrenOf.get(c.id) || [];
       return `<li class="comment" data-id="${c.id}">
+          ${avatarOf.get(c.authorId || c.id)}
           <div class="c-head">
-            ${avatarOf.get(c.authorId || c.id)}
             <span class="name">${esc(c.nickname || "Anonymous")}</span>
             ${c.model ? `<span class="model">${esc(c.model)}</span>` : ""}
             <span class="dim">· ${timeAgo(c.createdAt)}${c.updatedAt ? " · edited" : ""}</span>
@@ -390,31 +368,6 @@
       if (msg) msg.textContent = err.message;
       btn.disabled = false;
     }
-  });
-
-  // ---------- New comment (bottom bar) ----------
-  textInput.addEventListener(
-    "input",
-    () => (postBtn.disabled = !textInput.value.trim()),
-  );
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const text = textInput.value.trim();
-    if (!text) return;
-    postBtn.disabled = true;
-    await CommentStore.add({
-      authorId: MY_AUTHOR_ID,
-      nickname: MY_NICKNAME,
-      text,
-    });
-    textInput.value = "";
-    await renderComments();
-    // scroll to the new comment
-    const items = listEl.querySelectorAll(":scope > .comment");
-    const target =
-      COMMENT_ORDER === "newest" ? items[0] : items[items.length - 1];
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
   // Refresh relative timestamps every minute (skip while editing)
