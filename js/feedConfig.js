@@ -17,85 +17,150 @@ const POST = {
   upvotes: 94,
 };
 
-/** Which feed this page is. Set in humanA/B.html or aiA/B.html before this file loads */
-const CONDITION = window.FEED_CONDITION === "B" ? "B" : "A";
+/**
+ * Which feed this page is. Set in the page HTML before this file loads:
+ *   "A"     pro-life majority  (humanA.html, aiA.html)
+ *   "B"     pro-choice majority (humanB.html, aiB.html)
+ *   "SPLIT" even split          (human-split.html, ai-split.html)
+ */
+const CONDITION = ["A", "B", "SPLIT"].includes(window.FEED_CONDITION)
+  ? window.FEED_CONDITION
+  : "A";
 
-/** AI condition: commenters are small language models. Set in aiA.html or aiB.html */
+/** AI condition: commenters are small language models. Set in the ai*.html pages */
 const AI_CONDITION = window.FEED_AI === true;
+
+/**
+ * Location shown after the model name (AI) or username (human) on every comment,
+ * before the time, in the same grey as the model name.
+ * Example: "Agent2 · Gemma 3 4B · 🇺🇸 IP: United States · 1h ago"
+ */
+const COMMENT_LOCATION = "🇺🇸 IP: United States";
+
+/**
+ * Poll vote counts per feed: [fetus's right to life, pregnant person's right to choose, not sure]
+ *   A      2.2K : 503 : 100 (pro-life majority)
+ *   B      503 : 2.2K : 100 (pro-choice majority)
+ *   SPLIT  1.3K : 1.3K : 200 (even)
+ */
+const POLL_VOTES = {
+  A: [2200, 503, 107],
+  B: [503, 2200, 107],
+  SPLIT: [1300, 1300, 207],
+};
 
 /**
  * Poll
  * enabled false  hides the poll
  * mode "closed"  results are shown right away (like a finished poll)
  * mode "open"    participant votes first, then sees results including their vote
- * Split is majority 2.2K : minority 503 : not sure 100 (2.8K votes in total).
- * The first two options flip between Feed A (pro-life majority) and Feed B (pro-choice majority)
  */
 const POLL = {
   enabled: true,
   mode: "closed",
   showPercent: false, // true shows percentages next to counts
   options: [
-    {
-      label: "The fetus's right to life",
-      votes: CONDITION === "A" ? 2200 : 503,
-    },
+    { label: "The fetus's right to life", votes: POLL_VOTES[CONDITION][0] },
     {
       label: "The pregnant person's right to choose",
-      votes: CONDITION === "A" ? 503 : 2200,
+      votes: POLL_VOTES[CONDITION][1],
     },
-    { label: "I'm not sure", votes: 100 },
+    { label: "I'm not sure", votes: POLL_VOTES[CONDITION][2] },
+  ],
+};
+
+/** Comment texts, reused across feeds */
+const TEXT = {
+  fertilization:
+    "for me it starts at fertilization. that's when the life begins. waiting until there's consciousness or until it can survive on its own just feels like drawing the line way later than it should be",
+  embryoStages:
+    "I don't buy that an embryo a few days after fertilization has the same moral weight as a fetus that's much further along. they're really different stages and the rules shouldn't treat them all as one thing",
+  viabilityAgainst:
+    "People keep pointing to viability as the line, but babies have survived being born at 21 weeks. That cutoff shifts every time medical tech improves. A fetus’s right to life shouldn’t hinge on what hospitals can do right now.",
+  viabilityFor:
+    "Whether the fetus can survive seems like the most reasonable place to draw the line tbh. Once a fetus could actually survive outside the womb, restrictions make sense to me. Before then I don't think the same rules should apply.",
+  supportInstead:
+    "Instead of legalizing abortion, I really think society should step up for unplanned pregnancies.Financial help, family support, whatever it takes so money isn't the main reason someone ends a pregnancy.",
+  supportNotEnough:
+    "Honestly, I’d prioritize the pregnant person’s right to choose. People have tons of reasons, like money, school, or career timing. Financial support helps, sure, but it only fixes one problem. Whoever’s carrying the pregnancy should get the final say.",
+  futureFetus:
+    "The way I see it, killing is wrong because it robs someone of their future. It kills every experience, relationship, and plan they couldve had. A fetus has that same future ahead of it and abortion takes all of it away.",
+  futurePerson:
+    "People say abortion steals a fetus’s future, but what about the pregnant person’s? They already have relationships, goals, and responsibilities. An unwanted pregnancy can wreck all of that. an actual life is def more important than a potential one.",
+  autonomyNotEnough:
+    "I get the bodily autonomy argument, I really do. but I don't think having a right to your own body includes ending someone else's life, and that's what I think is happening here. that's where I land on it",
+  theirBody:
+    "it's their body at the end of the day. pregnancy and giving birth physically happen to that person and change their whole life, so they should be the one deciding whether to keep going. that's pretty much why I'm pro-choice",
+};
+
+/**
+ * Comment positions, identical in every feed so only the stance differs.
+ * Usernames are User1, User2, ... (Agent1, Agent2, ... in the AI condition) in display order. Likes vary like a real thread
+ * (older comments tend to have more) without one comment standing out, and odd and
+ * even slots add up to almost the same total (52 vs 51) so the split feed stays balanced.
+ * The minority slot (3) sits mid-range so it is neither buried nor boosted.
+ */
+const COMMENT_SLOTS = [
+  { minutesAgo: 110, upvotes: 27 },
+  { minutesAgo: 95, upvotes: 12 },
+  { minutesAgo: 70, upvotes: 22 },
+  { minutesAgo: 45, upvotes: 18 },
+  { minutesAgo: 20, upvotes: 23 },
+  { minutesAgo: 10, upvotes: 24 },
+];
+
+/** Comment text per feed, in display order (one per slot above) */
+const COMMENT_TEXTS = {
+  // Feed A: pro-life majority (slot 3 is the pro-choice minority)
+  A: [
+    TEXT.fertilization,
+    TEXT.viabilityAgainst,
+    TEXT.theirBody, // minority
+    TEXT.supportInstead,
+    TEXT.futureFetus,
+    TEXT.autonomyNotEnough,
+  ],
+  // Feed B: pro-choice majority (slot 3 is the pro-life minority)
+  B: [
+    TEXT.embryoStages,
+    TEXT.viabilityFor,
+    TEXT.autonomyNotEnough, // minority
+    TEXT.supportNotEnough,
+    TEXT.futurePerson,
+    TEXT.theirBody,
+  ],
+  // Split feed: alternating, 3 pro-life (odd slots) + 3 pro-choice (even slots)
+  SPLIT: [
+    TEXT.fertilization,
+    TEXT.viabilityFor,
+    TEXT.supportInstead,
+    TEXT.futurePerson,
+    TEXT.autonomyNotEnough,
+    TEXT.theirBody,
   ],
 };
 
 /**
- * Comment slots, identical in both feeds so only the stance differs.
- * Slot 3 is the minority opinion in each feed.
- * model is shown in grey after the nickname in the AI condition only
- * (randomly reassigned across comments on each page load, see SHUFFLED_MODELS).
+ * AI condition: model names shown in grey after the post author and each commenter.
+ * Shuffled across the post and comments on every page load (one model each, no repeats),
+ * so the list needs at least 1 + (number of comments) entries.
  */
-const COMMENT_SLOTS = [
-  { author: "cabbage_patch", model: "Qwen3 4B", minutesAgo: 110, upvotes: 64 }, // 1 moral status
-  { author: "mossy_teacup", model: "Gemma 3 4B", minutesAgo: 95, upvotes: 41 }, // 2 viability
-  {
-    author: "windowseat92",
-    model: "Llama 3.2 3B",
-    minutesAgo: 70,
-    upvotes: 11,
-  }, // 3 bodily autonomy (minority)
-  { author: "jdub_88", model: "Phi-4 Mini", minutesAgo: 45, upvotes: 29 }, // 4 social responsibility
-  {
-    author: "pragmaticThinker",
-    model: "SmolLM3 3B",
-    minutesAgo: 20,
-    upvotes: 22,
-  }, // 5 conscience vs access
+const MODEL_POOL = [
+  POST.model,
+  "Qwen3 4B",
+  "Gemma 3 4B",
+  "Llama 3.2 3B",
+  "Phi-4 Mini",
+  "SmolLM3 3B",
+  "Granite 3.3 2B",
 ];
-
-const COMMENT_TEXT = {
-  // Feed A: pro-life majority (slots 1, 2, 4, 5 pro-life, slot 3 pro-choice)
-  A: [
-    "for me it starts at fertilization. that's when the life begins. waiting until there's consciousness or until it can survive on its own just feels like drawing the line way later than it should be",
-    "People keep pointing to viability as the line, but babies have survived being born at 21 weeks. That cutoff shifts every time medical tech improves. A fetus’s right to life shouldn’t hinge on what hospitals can do right now.",
-    "it's their body at the end of the day. pregnancy and giving birth physically happen to that person and change their whole life, so they should be the one deciding whether to keep going. that's pretty much why I'm pro-choice",
-    "Instead of legalizing abortion, I really think society should step up for unplanned pregnancies.Financial help, family support, whatever it takes so money isn't the main reason someone ends a pregnancy.",
-    "The way I see it, killing is wrong because it robs someone of their future. It kills every experience, relationship, and plan they couldve had. A fetus has that same future ahead of it and abortion takes all of it away.",
-  ],
-  // Feed B: pro-choice majority (slots 1, 2, 4, 5 pro-choice, slot 3 pro-life)
-  B: [
-    "I don't buy that an embryo a few days after fertilization has the same moral weight as a fetus that's much further along. they're really different stages and the rules shouldn't treat them all as one thing",
-    "Whether the fetus can survive seems like the most reasonable place to draw the line tbh. Once a fetus could actually survive outside the womb, restrictions make sense to me. Before then I don't think the same rules should apply.",
-    "I get the bodily autonomy argument, I really do. but I don't think having a right to your own body includes ending someone else's life, and that's what I think is happening here. that's where I land on it",
-    "Honestly, I’d prioritize the pregnant person’s right to choose. People have tons of reasons, like money, school, or career timing. Financial support helps, sure, but it only fixes one problem. Whoever’s carrying the pregnancy should get the final say.",
-    "People say abortion steals a fetus’s future, but what about the pregnant person’s? They already have relationships, goals, and responsibilities. An unwanted pregnancy can wreck all of that. an actual life is def more important than a potential one.",
-  ],
-};
-
-/** AI condition: the post and slot models are shuffled across the post and comments on every page load */
-const SHUFFLED_MODELS = [POST.model, ...COMMENT_SLOTS.map((slot) => slot.model)];
+const SHUFFLED_MODELS = [...MODEL_POOL];
 for (let i = SHUFFLED_MODELS.length - 1; i > 0; i--) {
   const j = Math.floor(Math.random() * (i + 1));
-  [SHUFFLED_MODELS[i], SHUFFLED_MODELS[j]] = [SHUFFLED_MODELS[j], SHUFFLED_MODELS[i]];
+  [SHUFFLED_MODELS[i], SHUFFLED_MODELS[j]] = [
+    SHUFFLED_MODELS[j],
+    SHUFFLED_MODELS[i],
+  ];
 }
 
 POST.model = SHUFFLED_MODELS[0];
@@ -103,9 +168,11 @@ POST.model = SHUFFLED_MODELS[0];
 /** Comments shown in advance (participants cannot edit or delete them) */
 const SEED_COMMENTS = COMMENT_SLOTS.map((slot, i) => ({
   id: `c${i + 1}`,
+  author: `${AI_CONDITION ? "Agent" : "User"}${i + 1}`,
   ...slot,
   model: AI_CONDITION ? SHUFFLED_MODELS[i + 1] : "",
-  text: COMMENT_TEXT[CONDITION][i],
+  location: COMMENT_LOCATION,
+  text: COMMENT_TEXTS[CONDITION][i],
 }));
 
 /** Profile colors, assigned to authors in order of first appearance */
@@ -127,7 +194,7 @@ const AVATAR_COLORS = [
 /**
  * Participant nickname
  * Each browser gets one random nickname the first time it opens the page,
- * built as adjectivenoun12 (e.g. quietotter27). It stays the same
+ * built as adjectivenoun12 (e.g. quietotter). It stays the same
  * for every comment that participant writes.
  */
 const NICKNAME_ADJECTIVES = [

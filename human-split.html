@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feed</title>
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/feed.css" />
+  </head>
+  <body>
+    <div class="feed">
+      <!-- Post and poll (filled from js/feedConfig.js) -->
+      <article id="post" class="post"></article>
+
+      <section class="comments">
+        <ul id="commentList" class="comment-list"></ul>
+      </section>
+    </div>
+
+
+    <script>
+      window.FEED_CONDITION = "SPLIT";
+    </script>
+    <script src="js/feedConfig.js"></script>
+    <script src="js/commentStore.js"></script>
+    <script src="js/feed.js"></script>
+  </body>
+</html>

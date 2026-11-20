@@ -332,7 +332,8 @@ html {
 .post-meta .model {
   color: #8a9a9f;
 }
-.c-head .model {
+.c-head .model,
+.c-head .loc {
   color: #8a9a9f;
   font-weight: 400;
 }

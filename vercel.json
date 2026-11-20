@@ -3,6 +3,8 @@
     { "source": "/r4k9", "destination": "/humanA.html" },
     { "source": "/m2x7", "destination": "/humanB.html" },
     { "source": "/q8n3", "destination": "/aiA.html" },
-    { "source": "/z5w1", "destination": "/aiB.html" }
+    { "source": "/z5w1", "destination": "/aiB.html" },
+    { "source": "/h6s2", "destination": "/human-split.html" },
+    { "source": "/a3p8", "destination": "/ai-split.html" }
   ]
 }

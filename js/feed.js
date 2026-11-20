@@ -223,6 +223,7 @@
     nickname: s.name || s.author || "Anonymous",
     label: s.label || "",
     model: s.model || "",
+    location: s.location || "",
     text: s.text,
     upvotes: s.upvotes ?? 1,
     createdAt: loadedAt - s.minutesAgo * 60000,
@@ -272,6 +273,7 @@
           <div class="c-head">
             <span class="name">${esc(c.nickname || "Anonymous")}</span>
             ${c.model ? `<span class="model">${esc(c.model)}</span>` : ""}
+            ${c.location ? `<span class="dim">·</span> <span class="loc">${esc(c.location)}</span>` : ""}
             <span class="dim">· ${timeAgo(c.createdAt)}${c.updatedAt ? " · edited" : ""}</span>
             ${c.label ? `<span class="tag">· ${esc(c.label)}</span>` : ""}
           </div>
